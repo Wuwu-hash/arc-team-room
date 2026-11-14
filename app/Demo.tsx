@@ -15,6 +15,7 @@ const MOST = SEATS[SEATS.length - 1];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const AVATAR_COLORS = ["#7c5cf6", "#22a37a", "#e07a3f", "#3b82f6", "#d6457a", "#cea500"];
+const SHOWN = 6;
 
 /** "amara.okafor@…" → "AO", "kola@…" → "KO" */
 function initials(email: string) {
@@ -33,30 +34,36 @@ function appFont() {
 }
 
 /**
- * Arc's onboarding room, on its own. Two things from the real flow, together:
- * step 02's team size, which rebuilds the room, and step 04's invites, which
- * seat people in it. Made to run inside a card as much as on its own page,
- * so everything sits in one panel over the room's floor.
+ * Arc's onboarding room, on its own, in the real flow's two steps: pick a
+ * team size and the room rebuilds; then invite people by email and they
+ * take their seats. The controls are one slim bar at the top, so the room
+ * has the rest of the frame — it runs inside a portfolio card as much as on
+ * its own page.
  */
 export function Demo() {
   const id = useId();
+  const [step, setStep] = useState<1 | 2>(1);
   const [size, setSize] = useState<Size>("2–4");
   const [invites, setInvites] = useState<string[]>([]);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [font, setFont] = useState<string | undefined>(undefined);
-  // The room keeps clear of the panel, however tall the invites make it.
-  const panel = useRef<HTMLDivElement>(null);
-  const [space, setSpace] = useState(200);
+  const email = useRef<HTMLInputElement>(null);
+  // The room starts below the bar, however tall the step makes it.
+  const bar = useRef<HTMLDivElement>(null);
+  const [space, setSpace] = useState(96);
 
   useEffect(() => setFont(appFont()), []);
   useEffect(() => {
-    const el = panel.current;
+    const el = bar.current;
     if (!el) return;
-    const ro = new ResizeObserver(([entry]) => setSpace(Math.round(entry.contentRect.height) + 44));
+    const ro = new ResizeObserver(() => setSpace(Math.round(el.getBoundingClientRect().bottom) + 8));
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
+  useEffect(() => {
+    if (step === 2) email.current?.focus({ preventScroll: true });
+  }, [step]);
 
   const headcount = 1 + invites.length;
   const chosenTier = SIZES.indexOf(size);
@@ -90,8 +97,8 @@ export function Demo() {
     );
   }
 
-  function remove(email: string) {
-    setInvites((list) => list.filter((x) => x !== email));
+  function remove(who: string) {
+    setInvites((list) => list.filter((x) => x !== who));
   }
 
   return (
@@ -102,97 +109,110 @@ export function Demo() {
         seated={headcount}
         fontFamily={font}
         className={styles.room}
-        style={{ bottom: space }}
+        style={{ top: space }}
       />
 
-      <div ref={panel} className={styles.panel}>
-        <div className={styles.row}>
-          <span id={`${id}-size`} className={styles.label}>
-            Team size
+      <div ref={bar} className={styles.bar}>
+        <div className={styles.head}>
+          <span className={styles.step}>
+            <span className={styles.stepNum}>{step} of 2</span>
+            {step === 1 ? "How big is your team?" : "Bring your team in"}
           </span>
-          <div className={styles.sizes} role="radiogroup" aria-labelledby={`${id}-size`}>
-            {SIZES.map((s) => (
-              <label key={s} className={styles.size}>
-                <input
-                  type="radio"
-                  name={`${id}-size`}
-                  value={s}
-                  checked={size === s}
-                  onChange={() => setSize(s)}
-                  className="sr-only"
-                />
-                {s}
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <form className={styles.row} onSubmit={add} noValidate>
-          <label htmlFor={`${id}-email`} className={styles.label}>
-            Invite by email
-          </label>
-          <div className={styles.inviteRow}>
-            <div className={styles.control} data-invalid={!!error}>
-              <input
-                id={`${id}-email`}
-                className={styles.input}
-                type="text"
-                inputMode="email"
-                value={input}
-                onChange={(e) => {
-                  setInput(e.target.value);
-                  if (error) setError(null);
-                }}
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={full ? "The room is full" : "name@company.com"}
-                disabled={full && !input}
-                aria-invalid={!!error}
-                aria-describedby={`${id}-hint`}
-              />
-            </div>
-            <button type="submit" className={styles.invite} disabled={!input.trim() || full}>
-              Invite
+          {step === 2 && (
+            <button type="button" className={styles.back} onClick={() => setStep(1)}>
+              Back
             </button>
-          </div>
-          <p id={`${id}-hint`} className={error ? styles.error : styles.hint} role={error ? "alert" : undefined}>
-            {error ?? "Tip: paste a few at once, separated by commas."}
-          </p>
-        </form>
-
-        <div className={styles.seats}>
-          <div className={styles.stack} aria-hidden>
-            <span className={styles.avatar} data-you>
-              You
-            </span>
-            {invites.slice(0, 5).map((email, i) => (
-              <span key={email} className={styles.avatar} style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length] }}>
-                {initials(email)}
-              </span>
-            ))}
-            {invites.length > 5 && (
-              <span className={styles.avatar} data-more>
-                +{invites.length - 5}
-              </span>
-            )}
-          </div>
-          <p className={styles.count}>{invites.length ? `${headcount} people at the table` : "Just you at the table"}</p>
-          {invites.length > 0 && (
-            <ul className={styles.chips} aria-label="Invited">
-              {invites.map((email) => (
-                <li key={email} className={styles.chip}>
-                  <span className={styles.chipEmail} title={email}>
-                    {email}
-                  </span>
-                  <button type="button" className={styles.remove} onClick={() => remove(email)} aria-label={`Remove ${email}`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="/icons/close.svg" alt="" width={8} height={8} />
-                  </button>
-                </li>
-              ))}
-            </ul>
           )}
         </div>
+
+        {step === 1 ? (
+          <div className={styles.line} key="size">
+            <div className={styles.sizes} role="radiogroup" aria-label="Team size">
+              {SIZES.map((s) => (
+                <label key={s} className={styles.size}>
+                  <input
+                    type="radio"
+                    name={`${id}-size`}
+                    value={s}
+                    checked={size === s}
+                    onChange={() => setSize(s)}
+                    className="sr-only"
+                  />
+                  {s}
+                </label>
+              ))}
+            </div>
+            <button type="button" className={styles.next} onClick={() => setStep(2)}>
+              Next
+            </button>
+          </div>
+        ) : (
+          <div key="invite" className={styles.inviteStep}>
+            <form className={styles.line} onSubmit={add} noValidate>
+              <div className={styles.control} data-invalid={!!error}>
+                <label htmlFor={`${id}-email`} className="sr-only">
+                  Invite by email
+                </label>
+                <input
+                  ref={email}
+                  id={`${id}-email`}
+                  className={styles.input}
+                  type="text"
+                  inputMode="email"
+                  value={input}
+                  onChange={(e) => {
+                    setInput(e.target.value);
+                    if (error) setError(null);
+                  }}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder={full ? "The room is full" : "name@company.com, a few at once"}
+                  disabled={full && !input}
+                  aria-invalid={!!error}
+                  aria-describedby={error ? `${id}-error` : undefined}
+                />
+              </div>
+              <button type="submit" className={styles.next} disabled={!input.trim() || full}>
+                Invite
+              </button>
+            </form>
+
+            {error ? (
+              <p id={`${id}-error`} className={styles.error} role="alert">
+                {error}
+              </p>
+            ) : (
+              <div className={styles.seats}>
+                <div className={styles.stack}>
+                  <span className={styles.avatar} data-you aria-hidden>
+                    You
+                  </span>
+                  {invites.slice(0, SHOWN).map((who, i) => (
+                    <button
+                      key={who}
+                      type="button"
+                      className={styles.avatar}
+                      style={{ background: AVATAR_COLORS[i % AVATAR_COLORS.length] }}
+                      onClick={() => remove(who)}
+                      title={`${who} · click to remove`}
+                      aria-label={`Remove ${who}`}
+                    >
+                      {initials(who)}
+                    </button>
+                  ))}
+                  {invites.length > SHOWN && (
+                    <span className={styles.avatar} data-more aria-hidden>
+                      +{invites.length - SHOWN}
+                    </span>
+                  )}
+                </div>
+                <p className={styles.count} aria-live="polite">
+                  {invites.length ? `${headcount} people at the table` : "Just you at the table"}
+                </p>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-/* The whole viewport: the room behind, one panel of controls over its floor. */
+/* The whole viewport: one slim bar of controls at the top, the room below it. */
 .stage {
   position: fixed;
   inset: 0;
@@ -6,46 +6,79 @@
   background: var(--bg);
 }
 
-/* The room takes the top of the viewport; Demo sets its bottom to the panel's height. */
+/* Demo sets the room's top to just under the bar. */
 .room {
   position: absolute;
   inset: 0;
 }
 
-.panel {
+.bar {
   position: absolute;
+  top: 14px;
   left: 50%;
-  bottom: 16px;
+  z-index: 1;
   translate: -50% 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: min(420px, calc(100% - 32px));
-  padding: 14px;
-  border: 1px solid var(--panel-border);
-  border-radius: 14px;
-  background: rgba(22, 22, 22, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  gap: 10px;
+  width: min(460px, calc(100% - 28px));
 }
 
-.row {
+.head {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin: 0;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 18px;
 }
 
-.label {
+.step {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.stepNum {
+  color: var(--fg-4);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.back {
+  padding: 0;
+  border: 0;
+  background: none;
   color: var(--fg-2);
   font-size: 12px;
-  line-height: 16px;
+  transition: color 0.15s ease;
+}
+
+.back:hover {
+  color: var(--fg);
+}
+
+/* one row: the pills or the email field, then the action */
+.line {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  animation: step-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.inviteStep {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 /* Team size: four equal segments, as on the step itself */
 .sizes {
   display: flex;
+  flex: 1;
   gap: 6px;
+  min-width: 0;
 }
 
 .size {
@@ -54,7 +87,7 @@
   align-items: center;
   justify-content: center;
   min-width: 0;
-  height: 34px;
+  height: 36px;
   border: 1px solid var(--input-border);
   border-radius: var(--radius);
   background: var(--input);
@@ -79,10 +112,43 @@
   color: var(--fg);
 }
 
-/* Invite by email: the input, then the Invite button */
-.inviteRow {
-  display: flex;
-  gap: 8px;
+.size:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Next and Invite share one button: the soft accent of Arc's Invite */
+.next {
+  flex: none;
+  height: 36px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(89, 131, 246, 0.16);
+  color: #a9c0ff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px rgba(89, 131, 246, 0.38);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.next:hover:not(:disabled) {
+  background: rgba(89, 131, 246, 0.24);
+  color: #c4d4ff;
+}
+
+.next:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.next:disabled {
+  background: var(--button-secondary);
+  color: var(--fg-5);
+  box-shadow: none;
+  cursor: not-allowed;
 }
 
 .control {
@@ -135,62 +201,20 @@
   cursor: not-allowed;
 }
 
-.invite {
-  flex: none;
-  height: 36px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: var(--radius);
-  background: rgba(89, 131, 246, 0.16);
-  color: #a9c0ff;
-  font-size: 13px;
-  font-weight: 500;
-  box-shadow: inset 0 0 0 1px rgba(89, 131, 246, 0.38);
-  transition:
-    background 0.15s ease,
-    color 0.15s ease,
-    box-shadow 0.15s ease;
-}
-
-.invite:hover:not(:disabled) {
-  background: rgba(89, 131, 246, 0.24);
-  color: #c4d4ff;
-}
-
-.invite:active:not(:disabled) {
-  transform: scale(0.98);
-}
-
-.invite:disabled {
-  background: var(--button-secondary);
-  color: var(--fg-5);
-  box-shadow: none;
-  cursor: not-allowed;
-}
-
-.hint,
 .error {
   margin: 0;
-  font-size: 11px;
-  line-height: 14px;
-}
-
-.hint {
-  color: var(--fg-3);
-}
-
-.error {
+  min-height: 28px;
   color: var(--danger);
+  font-size: 12px;
+  line-height: 28px;
 }
 
-/* Who's at the table: the avatar stack, the count, then the invites as chips */
+/* Who's at the table: the avatar stack and the count, one line */
 .seats {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 8px 10px;
-  padding-top: 12px;
-  border-top: 1px solid #202020;
+  gap: 10px;
+  min-height: 28px;
 }
 
 .stack {
@@ -204,21 +228,32 @@
   width: 28px;
   height: 28px;
   margin-right: -8px;
+  padding: 0;
+  border: 0;
   border-radius: 50%;
-  box-shadow: 0 0 0 2px #161616;
+  box-shadow: 0 0 0 2px var(--bg);
   color: #fff;
   font-size: 10px;
   font-weight: 600;
   animation: pop-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transition: transform 0.15s ease;
 }
 
 .avatar:last-child {
   margin-right: 0;
 }
 
+button.avatar:hover {
+  position: relative;
+  z-index: 1;
+  transform: translateY(-2px);
+}
+
 .avatar[data-you] {
+  margin-right: -4px;
   background: #2a2a2a;
   color: var(--fg-2);
+  font-size: 9px;
 }
 
 .avatar[data-more] {
@@ -227,65 +262,13 @@
 }
 
 .count {
-  flex: 1;
-  min-width: 0;
   margin: 0;
   overflow: hidden;
-  color: var(--fg);
-  font-size: 13px;
+  color: var(--fg-2);
+  font-size: 12px;
   line-height: normal;
   white-space: nowrap;
   text-overflow: ellipsis;
-}
-
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex-basis: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  max-height: 58px;
-  overflow: auto;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  max-width: 100%;
-  height: 24px;
-  padding: 0 4px 0 9px;
-  border: 1px solid var(--input-border);
-  border-radius: 999px;
-  background: var(--input);
-  color: var(--fg-2);
-  font-size: 11px;
-  animation: pop-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.chipEmail {
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.remove {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: transparent;
-  transition: background 0.15s ease;
-}
-
-.remove:hover {
-  background: #262626;
 }
 
 @keyframes pop-in {
@@ -295,14 +278,16 @@
   }
 }
 
-/* A short window (a half-width card): the panel is tighter and the hint goes. */
-@media (max-height: 560px) {
-  .panel {
-    gap: 10px;
-    padding: 12px;
-    bottom: 12px;
+@keyframes step-in {
+  from {
+    opacity: 0;
+    transform: translateX(8px);
   }
-  .hint {
-    display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line,
+  .avatar {
+    animation: none;
   }
 }
