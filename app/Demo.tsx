@@ -9,9 +9,9 @@ const TeamRoom = dynamic(() => import("@/components/team-room/TeamRoom"), { ssr:
 
 const SIZES = ["Just me", "2–4", "5–10", "11+"] as const;
 type Size = (typeof SIZES)[number];
-// how many chairs each size's room has; the room grows if the invites outnumber them
+// how many chairs each size's room has, and so the most people that size can
+// hold, you included: Just me takes no invites, 2–4 up to three, and so on
 const SEATS = [1, 4, 10, 16];
-const MOST = SEATS[SEATS.length - 1];
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const AVATAR_COLORS = ["#7c5cf6", "#22a37a", "#e07a3f", "#3b82f6", "#d6457a", "#cea500"];
@@ -47,6 +47,8 @@ export function Demo() {
   const [invites, setInvites] = useState<string[]>([]);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // a note, not a mistake: emails past the team size were left out
+  const [soft, setSoft] = useState(false);
   const [font, setFont] = useState<string | undefined>(undefined);
   const email = useRef<HTMLInputElement>(null);
   // The room ends above the bar, however tall the step makes it, and fills
@@ -76,10 +78,17 @@ export function Demo() {
   }, [step]);
 
   const headcount = 1 + invites.length;
-  const chosenTier = SIZES.indexOf(size);
-  const neededTier = SEATS.findIndex((n) => n >= headcount);
-  const tier = Math.max(chosenTier, neededTier === -1 ? SEATS.length - 1 : neededTier);
-  const full = headcount >= MOST;
+  const tier = SIZES.indexOf(size);
+  const cap = SEATS[tier];
+  const full = headcount >= cap;
+
+  // A smaller size than before drops whoever no longer fits.
+  function pick(next: Size) {
+    setSize(next);
+    const room = SEATS[SIZES.indexOf(next)] - 1;
+    setInvites((list) => list.slice(0, room));
+    setError(null);
+  }
 
   function add(e?: FormEvent) {
     e?.preventDefault();
@@ -89,14 +98,16 @@ export function Demo() {
     const bad = entries.filter((x) => !EMAIL_RE.test(x));
     const taken = new Set(invites);
     const fresh = [...new Set(entries.filter((x) => EMAIL_RE.test(x) && !taken.has(x)))];
-    const room = Math.max(0, MOST - headcount);
+    const room = Math.max(0, cap - headcount);
     const added = fresh.slice(0, room);
-    const overflow = fresh.slice(added.length);
+    const dropped = fresh.length - added.length;
     if (added.length) setInvites((list) => [...list, ...added]);
-    setInput([...overflow, ...bad].join(", "));
+    // anything past the team size goes; only the bad ones stay to be fixed
+    setInput(bad.join(", "));
+    setSoft(!!dropped && !bad.length);
     setError(
-      overflow.length
-        ? `The room seats ${MOST}, you included.`
+      dropped
+        ? `A ${size} team seats ${cap}, you included, so ${dropped === 1 ? "one email was" : `${dropped} emails were`} left out.`
         : bad.length === 1
           ? `“${bad[0]}” doesn’t look like an email.`
           : bad.length > 1
@@ -148,7 +159,7 @@ export function Demo() {
                     name={`${id}-size`}
                     value={s}
                     checked={size === s}
-                    onChange={() => setSize(s)}
+                    onChange={() => pick(s)}
                     className="sr-only"
                   />
                   {s}
@@ -162,7 +173,7 @@ export function Demo() {
         ) : (
           <div key="invite" className={styles.inviteStep}>
             <form className={styles.line} onSubmit={add} noValidate>
-              <div className={styles.control} data-invalid={!!error}>
+              <div className={styles.control} data-invalid={!!error && !soft}>
                 <label htmlFor={`${id}-email`} className="sr-only">
                   Invite by email
                 </label>
@@ -179,9 +190,15 @@ export function Demo() {
                   }}
                   autoComplete="off"
                   spellCheck={false}
-                  placeholder={full ? "The room is full" : "Emails, separated by commas"}
+                  placeholder={
+                    size === "Just me"
+                      ? "Just you: pick a bigger team to invite"
+                      : full
+                        ? `Your ${size} team is full`
+                        : "Emails, separated by commas"
+                  }
                   disabled={full && !input}
-                  aria-invalid={!!error}
+                  aria-invalid={!!error && !soft}
                   aria-describedby={error ? `${id}-error` : undefined}
                 />
               </div>
@@ -191,7 +208,7 @@ export function Demo() {
             </form>
 
             {error ? (
-              <p id={`${id}-error`} className={styles.error} role="alert">
+              <p id={`${id}-error`} className={soft ? styles.note : styles.error} role={soft ? "status" : "alert"}>
                 {error}
               </p>
             ) : (
@@ -220,7 +237,9 @@ export function Demo() {
                   )}
                 </div>
                 <p className={styles.count} aria-live="polite">
-                  {invites.length ? `${headcount} people at the table` : "Just you at the table"}
+                  {size === "Just me"
+                    ? "Just you at the table"
+                    : `${headcount} of ${cap} seats taken`}
                 </p>
               </div>
             )}

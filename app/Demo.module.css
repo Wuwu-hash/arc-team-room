@@ -247,6 +247,11 @@
   line-height: 28px;
 }
 
+.note {
+  composes: error;
+  color: var(--fg-2);
+}
+
 /* Who's at the table: the avatar stack and the count, one line */
 .seats {
   display: flex;
@@ -369,10 +374,12 @@ button.avatar:hover {
     gap: 7px;
   }
   .seats,
-  .error {
+  .error,
+  .note {
     min-height: 24px;
   }
-  .error {
+  .error,
+  .note {
     line-height: 24px;
     font-size: 11px;
   }
