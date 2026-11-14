@@ -179,13 +179,13 @@ export function Demo() {
                   }}
                   autoComplete="off"
                   spellCheck={false}
-                  placeholder={full ? "The room is full" : "name@company.com, a few at once"}
+                  placeholder={full ? "The room is full" : "Emails, separated by commas"}
                   disabled={full && !input}
                   aria-invalid={!!error}
                   aria-describedby={error ? `${id}-error` : undefined}
                 />
               </div>
-              <button type="submit" className={styles.next} disabled={!input.trim() || full}>
+              <button type="submit" className={styles.primary} disabled={!input.trim() || full}>
                 Invite
               </button>
             </form>

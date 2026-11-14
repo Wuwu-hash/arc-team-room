@@ -141,8 +141,18 @@
   background: var(--accent-hover);
 }
 
-.primary:active {
+.primary:hover:disabled {
+  background: var(--accent);
+}
+
+.primary:active:not(:disabled) {
   transform: scale(0.98);
+}
+
+/* nothing typed yet: the same blue, held back */
+.primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* Invite: the soft accent of Arc's Invite */
