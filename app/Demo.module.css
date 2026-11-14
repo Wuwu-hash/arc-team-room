@@ -1,4 +1,4 @@
-/* The whole viewport: one slim bar of controls at the top, the room below it. */
+/* The whole viewport: the room, then one slim bar of controls along the bottom. */
 .stage {
   position: fixed;
   inset: 0;
@@ -6,7 +6,7 @@
   background: var(--bg);
 }
 
-/* Demo sets the room's top to just under the bar. */
+/* Demo sets the room's bottom to just above the bar. */
 .room {
   position: absolute;
   inset: 0;
@@ -14,7 +14,7 @@
 
 .bar {
   position: absolute;
-  top: 14px;
+  bottom: 14px;
   left: 50%;
   z-index: 1;
   translate: -50% 0;
@@ -67,9 +67,10 @@
   animation: step-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* who's at the table sits above the field, nearer the room */
 .inviteStep {
   display: flex;
-  flex-direction: column;
+  flex-direction: column-reverse;
   gap: 10px;
 }
 
@@ -289,5 +290,60 @@ button.avatar:hover {
   .line,
   .avatar {
     animation: none;
+  }
+}
+
+/* A small frame — the portfolio card: everything a step smaller. */
+@media (max-height: 640px) {
+  .bar {
+    bottom: 10px;
+    gap: 7px;
+    width: min(400px, calc(100% - 24px));
+  }
+  .step {
+    font-size: 12px;
+  }
+  .stepNum {
+    font-size: 10px;
+  }
+  .back {
+    font-size: 11px;
+  }
+  .sizes {
+    gap: 5px;
+  }
+  .size,
+  .control,
+  .next {
+    height: 30px;
+    font-size: 11px;
+  }
+  .input {
+    font-size: 12px;
+  }
+  .next {
+    padding: 0 12px;
+  }
+  .inviteStep {
+    gap: 7px;
+  }
+  .seats,
+  .error {
+    min-height: 24px;
+  }
+  .error {
+    line-height: 24px;
+    font-size: 11px;
+  }
+  .avatar {
+    width: 24px;
+    height: 24px;
+    font-size: 9px;
+  }
+  .avatar[data-you] {
+    font-size: 8px;
+  }
+  .count {
+    font-size: 11px;
   }
 }

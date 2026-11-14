@@ -14,6 +14,10 @@ export type TeamRoomProps = {
   fontFamily?: string;
   /** CSS font-family for the stand's text; defaults to "Geist, system-ui, sans-serif" */
   fontFamily?: string;
+  /** >1 fills more of the frame; 1 leaves the usual margin */
+  zoom?: number;
+  /** moves the room down the frame, as a share of its height */
+  shift?: number;
   modelsUrl?: string;
   className?: string;
   style?: CSSProperties;

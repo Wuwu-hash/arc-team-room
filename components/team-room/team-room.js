@@ -33,6 +33,8 @@ export function createTeamRoom(container, opts = {}) {
     interactive: true,
     logo: null,                  // image URL for the stand's badge; null draws the firm's initials
     sign: true,                  // false hides the name stand (step 01, before there's a firm)
+    zoom: 1,                     // >1 fills more of the frame (a small card); 1 leaves the usual margin
+    shift: 0,                    // moves the room down the frame, as a share of its height (0.1 = a tenth)
     onReady: () => {},
     ...opts,
   };
@@ -241,8 +243,8 @@ export function createTeamRoom(container, opts = {}) {
     });
     view.yaw.step(dt); view.pitch.step(dt); placeCamera(view.yaw.v, view.pitch.v);
     // fit the room in any panel shape: tall panels get a wider view so nothing is cut off
-    const A = (container.clientWidth || 4) / (container.clientHeight || 3), H = Math.max(tw.view.v, tw.view.v * (4 / 3) / A);
-    camera.top = H / 2; camera.bottom = -H / 2; camera.left = -H * A / 2; camera.right = H * A / 2; camera.updateProjectionMatrix();
+    const A = (container.clientWidth || 4) / (container.clientHeight || 3), H = Math.max(tw.view.v, tw.view.v * (4 / 3) / A) / (o.zoom || 1);
+    const d = H * (o.shift || 0); camera.top = H / 2 + d; camera.bottom = -H / 2 + d; camera.left = -H * A / 2; camera.right = H * A / 2; camera.updateProjectionMatrix();
     renderer.render(scene, camera);
     raf = requestAnimationFrame(loop);
   }
@@ -283,6 +285,8 @@ export function createTeamRoom(container, opts = {}) {
     setTier(t) { t = Math.max(0, Math.min(3, t | 0)); pending.tier = t; if (ready && t !== tier) goTo(t); },
     setLogo(url) { pending.logo = url || null; loadLogo(pending.logo); },
     setSign(show) { pending.sign = show !== false; if (ready) sign.visible = pending.sign; },
+    setZoom(z) { o.zoom = z || 1; },
+    setShift(v) { o.shift = v || 0; },
     setSeated(n) { pending.seated = n | 0; if (ready) seats.forEach((s, i) => { s.sit.t = i < pending.seated ? 1 : 0; }); },
     get ready() { return ready; },
     destroy() {

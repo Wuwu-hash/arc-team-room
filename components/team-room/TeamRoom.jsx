@@ -5,13 +5,13 @@
 import { useEffect, useRef } from 'react';
 import { createTeamRoom } from './team-room.js';
 
-export default function TeamRoom({ firmName = '', tier = 1, seated = 1, logo = null, showSign = true, fontFamily, modelsUrl = '/models/arc-room/', className, style }) {
+export default function TeamRoom({ firmName = '', tier = 1, seated = 1, logo = null, showSign = true, fontFamily, zoom = 1, shift = 0, modelsUrl = '/models/arc-room/', className, style }) {
   const el = useRef(null);
   const room = useRef(null);
 
   // mount once
   useEffect(() => {
-    room.current = createTeamRoom(el.current, { modelsUrl, firmName, tier, seated, logo, sign: showSign, ...(fontFamily && { fontFamily }) });
+    room.current = createTeamRoom(el.current, { modelsUrl, firmName, tier, seated, logo, sign: showSign, zoom, shift, ...(fontFamily && { fontFamily }) });
     return () => { room.current?.destroy(); room.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [modelsUrl]);
@@ -22,6 +22,8 @@ export default function TeamRoom({ firmName = '', tier = 1, seated = 1, logo = n
   useEffect(() => { room.current?.setSeated(seated); }, [seated]);
   useEffect(() => { room.current?.setLogo(logo); }, [logo]);
   useEffect(() => { room.current?.setSign(showSign); }, [showSign]);
+  useEffect(() => { room.current?.setZoom(zoom); }, [zoom]);
+  useEffect(() => { room.current?.setShift(shift); }, [shift]);
 
   return <div ref={el} className={className} style={{ position: 'relative', ...style }} />;
 }

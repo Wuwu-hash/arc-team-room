@@ -36,9 +36,9 @@ function appFont() {
 /**
  * Arc's onboarding room, on its own, in the real flow's two steps: pick a
  * team size and the room rebuilds; then invite people by email and they
- * take their seats. The controls are one slim bar at the top, so the room
- * has the rest of the frame — it runs inside a portfolio card as much as on
- * its own page.
+ * take their seats. The controls are one slim bar along the bottom, so the
+ * room has the rest of the frame — it runs inside a portfolio card as much
+ * as on its own page.
  */
 export function Demo() {
   const id = useId();
@@ -49,17 +49,27 @@ export function Demo() {
   const [error, setError] = useState<string | null>(null);
   const [font, setFont] = useState<string | undefined>(undefined);
   const email = useRef<HTMLInputElement>(null);
-  // The room starts below the bar, however tall the step makes it.
+  // The room ends above the bar, however tall the step makes it, and fills
+  // more of a small frame (the portfolio card) than of a whole window.
   const bar = useRef<HTMLDivElement>(null);
   const [space, setSpace] = useState(96);
+  const [zoom, setZoom] = useState(1);
 
   useEffect(() => setFont(appFont()), []);
   useEffect(() => {
     const el = bar.current;
     if (!el) return;
-    const ro = new ResizeObserver(() => setSpace(Math.round(el.getBoundingClientRect().bottom) + 8));
+    const fit = () => {
+      setSpace(Math.round(window.innerHeight - el.getBoundingClientRect().top));
+      setZoom(window.innerHeight < 640 ? 1.05 : 1);
+    };
+    const ro = new ResizeObserver(fit);
     ro.observe(el);
-    return () => ro.disconnect();
+    window.addEventListener("resize", fit);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", fit);
+    };
   }, []);
   useEffect(() => {
     if (step === 2) email.current?.focus({ preventScroll: true });
@@ -108,8 +118,11 @@ export function Demo() {
         tier={tier}
         seated={headcount}
         fontFamily={font}
+        zoom={zoom}
+        shift={0.03}
         className={styles.room}
-        style={{ top: space }}
+        // the wrapper sets position: relative inline, so this has to as well
+        style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: space }}
       />
 
       <div ref={bar} className={styles.bar}>
