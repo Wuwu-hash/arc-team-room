@@ -43,7 +43,7 @@ function appFont() {
 export function Demo() {
   const id = useId();
   const [step, setStep] = useState<1 | 2>(1);
-  const [size, setSize] = useState<Size>("2–4");
+  const [size, setSize] = useState<Size>("Just me");
   const [invites, setInvites] = useState<string[]>([]);
   const [input, setInput] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -155,7 +155,7 @@ export function Demo() {
                 </label>
               ))}
             </div>
-            <button type="button" className={styles.next} onClick={() => setStep(2)}>
+            <button type="button" className={styles.primary} onClick={() => setStep(2)}>
               Next
             </button>
           </div>
