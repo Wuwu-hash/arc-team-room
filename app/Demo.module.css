@@ -1,0 +1,308 @@
+/* The whole viewport: the room behind, one panel of controls over its floor. */
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* The room takes the top of the viewport; Demo sets its bottom to the panel's height. */
+.room {
+  position: absolute;
+  inset: 0;
+}
+
+.panel {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  translate: -50% 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(420px, calc(100% - 32px));
+  padding: 14px;
+  border: 1px solid var(--panel-border);
+  border-radius: 14px;
+  background: rgba(22, 22, 22, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.row {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+}
+
+.label {
+  color: var(--fg-2);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* Team size: four equal segments, as on the step itself */
+.sizes {
+  display: flex;
+  gap: 6px;
+}
+
+.size {
+  display: flex;
+  flex: 1 1 0;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 34px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--input);
+  color: var(--fg-2);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    color 0.15s ease;
+}
+
+.size:hover {
+  border-color: #313131;
+  color: var(--fg-input);
+}
+
+.size:has(input:checked) {
+  border-color: var(--accent);
+  background: rgba(89, 131, 246, 0.12);
+  color: var(--fg);
+}
+
+/* Invite by email: the input, then the Invite button */
+.inviteRow {
+  display: flex;
+  gap: 8px;
+}
+
+.control {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--input-border);
+  border-radius: var(--radius);
+  background: var(--input);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.control:hover {
+  border-color: #313131;
+}
+
+.control:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-ring);
+}
+
+.control[data-invalid="true"] {
+  border-color: var(--danger);
+  box-shadow: 0 0 0 2px var(--danger-ring);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--fg-input);
+  font-size: 13px;
+  text-overflow: ellipsis;
+}
+
+.input::placeholder {
+  color: var(--fg-5);
+}
+
+.input:disabled {
+  cursor: not-allowed;
+}
+
+.invite {
+  flex: none;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: var(--radius);
+  background: rgba(89, 131, 246, 0.16);
+  color: #a9c0ff;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: inset 0 0 0 1px rgba(89, 131, 246, 0.38);
+  transition:
+    background 0.15s ease,
+    color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.invite:hover:not(:disabled) {
+  background: rgba(89, 131, 246, 0.24);
+  color: #c4d4ff;
+}
+
+.invite:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.invite:disabled {
+  background: var(--button-secondary);
+  color: var(--fg-5);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.hint {
+  color: var(--fg-3);
+}
+
+.error {
+  color: var(--danger);
+}
+
+/* Who's at the table: the avatar stack, the count, then the invites as chips */
+.seats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  padding-top: 12px;
+  border-top: 1px solid #202020;
+}
+
+.stack {
+  display: flex;
+  flex: none;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  margin-right: -8px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #161616;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 600;
+  animation: pop-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.avatar:last-child {
+  margin-right: 0;
+}
+
+.avatar[data-you] {
+  background: #2a2a2a;
+  color: var(--fg-2);
+}
+
+.avatar[data-more] {
+  background: #242424;
+  color: var(--fg-2);
+}
+
+.count {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--fg);
+  font-size: 13px;
+  line-height: normal;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  max-height: 58px;
+  overflow: auto;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  height: 24px;
+  padding: 0 4px 0 9px;
+  border: 1px solid var(--input-border);
+  border-radius: 999px;
+  background: var(--input);
+  color: var(--fg-2);
+  font-size: 11px;
+  animation: pop-in 0.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chipEmail {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  transition: background 0.15s ease;
+}
+
+.remove:hover {
+  background: #262626;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* A short window (a half-width card): the panel is tighter and the hint goes. */
+@media (max-height: 560px) {
+  .panel {
+    gap: 10px;
+    padding: 12px;
+    bottom: 12px;
+  }
+  .hint {
+    display: none;
+  }
+}

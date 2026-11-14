@@ -1,0 +1,84 @@
+/* Arc design tokens (dark), as in the CRM itself. */
+:root {
+  --bg: #121212;
+  --panel: #161616;
+  --panel-border: #242424;
+  --input: #141414;
+  --input-border: #262626;
+  --button-secondary: #232323;
+
+  --fg: #ffffff;
+  --fg-input: #ededed;
+  --fg-2: #a1a1a1;
+  --fg-3: #8a8a8a;
+  --fg-4: #7f7f7f;
+  --fg-5: #6e6e6e;
+
+  --accent: #5983f6;
+  --accent-hover: #6b91f7;
+  --accent-ring: rgba(89, 131, 246, 0.16);
+  --success: #4fd8a2;
+  --danger: #f2716b;
+  --danger-ring: rgba(242, 113, 107, 0.16);
+
+  --radius: 8px;
+
+  --font: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font);
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
