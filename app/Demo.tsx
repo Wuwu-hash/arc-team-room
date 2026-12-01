@@ -123,7 +123,11 @@ export function Demo() {
   }
 
   return (
-    <div className={styles.stage}>
+    // Pinned inline as well as in the CSS module: inside the portfolio's
+    // card the frame can lay out before the stylesheet lands, and the stage
+    // then jumped from 59px to full height, a layout shift the portfolio's
+    // Lighthouse score paid for.
+    <div className={styles.stage} style={{ position: "fixed", inset: 0, overflow: "hidden" }}>
       <TeamRoom
         firmName="Harrington & Co"
         tier={tier}
